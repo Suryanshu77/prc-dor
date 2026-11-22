@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Trophy } from "lucide-react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { TotyFireworks } from "@/components/TotyFireworks";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/toty")({
@@ -86,6 +87,7 @@ function TOTYPage() {
               className="max-w-full max-h-[80vh] w-auto h-auto object-contain relative z-20"
               loading="lazy"
             />
+            <TotyFireworks />
             {imageMissing && (
               <div className="mt-6 rounded-xl border border-dashed border-border p-8 text-center text-muted-foreground bg-secondary/50 relative z-20">
                 <p className="font-medium">Image not found.</p>
