@@ -1,9 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { useAuth } from "@/lib/auth";
 import { PROFILE_COLUMNS } from "@/lib/use-profile";
+import { useCreateConversation } from "@/lib/use-chat";
 import { useSignedUrl } from "@/lib/avatars";
 import { footballImage, type FootballImageKind } from "@/lib/football-images";
 import { cn } from "@/lib/utils";
@@ -12,6 +13,7 @@ import { FootballImage } from "@/components/FootballImage";
 import { FollowButton } from "@/components/profile/FollowButton";
 import { FollowRequestsPanel } from "@/components/profile/FollowRequestsPanel";
 import { FollowCounts } from "@/components/profile/FollowCounts";
+import { Button } from "@/components/ui/button";
 import {
   ArrowLeft,
   Award,
@@ -19,6 +21,7 @@ import {
   Flag,
   Hash,
   MapPin,
+  MessageCircle,
   Pencil,
   Shield,
   Sparkles,
@@ -190,7 +193,14 @@ function PlayerPage() {
             </div>
 
             <div className="flex shrink-0 flex-col gap-2">
-              {isOwn ? <EditProfileLink /> : <FollowButton targetId={p.id} />}
+              {isOwn ? (
+                <EditProfileLink />
+              ) : (
+                <>
+                  <FollowButton targetId={p.id} />
+                  <MessageButton targetUserId={p.id} />
+                </>
+              )}
             </div>
           </div>
 
@@ -247,6 +257,37 @@ function EditProfileLink() {
     >
       <Pencil className="mr-2 h-4 w-4" /> Edit profile
     </Link>
+  );
+}
+
+function MessageButton({ targetUserId }: { targetUserId: string }) {
+  const { user } = useAuth();
+  const createConversation = useCreateConversation();
+  const navigate = useNavigate();
+
+  const handleClick = async () => {
+    if (!user) return;
+    try {
+      const id = await createConversation.mutateAsync(targetUserId);
+      navigate({
+        to: "/messages/$conversationId",
+        params: { conversationId: id },
+      });
+    } catch {
+      // Error toast already shown by the hook
+    }
+  };
+
+  return (
+    <Button
+      type="button"
+      onClick={handleClick}
+      disabled={createConversation.isPending}
+      className="inline-flex h-10 items-center justify-center rounded-md bg-gold-gradient px-4 py-2 text-sm font-medium text-background transition hover:opacity-90 disabled:opacity-50"
+    >
+      <MessageCircle className="mr-2 h-4 w-4" />
+      {createConversation.isPending ? "Starting…" : "Message"}
+    </Button>
   );
 }
 

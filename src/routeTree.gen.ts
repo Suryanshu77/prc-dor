@@ -20,6 +20,7 @@ import { Route as AuthenticatedVoteRouteImport } from './routes/_authenticated/v
 import { Route as AuthenticatedTotyRouteImport } from './routes/_authenticated/toty'
 import { Route as AuthenticatedResultsRouteImport } from './routes/_authenticated/results'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as AuthenticatedMessagesRouteImport } from './routes/_authenticated/messages'
 import { Route as AuthenticatedHallOfFameRouteImport } from './routes/_authenticated/hall-of-fame'
 import { Route as AuthenticatedGameRouteImport } from './routes/_authenticated/game'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -27,6 +28,7 @@ import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedPlayersIndexRouteImport } from './routes/_authenticated/players/index'
 import { Route as AuthenticatedPlayersUsernameRouteImport } from './routes/_authenticated/players/$username'
+import { Route as AuthenticatedMessagesConversationIdRouteImport } from './routes/_authenticated/messages/$conversationId'
 
 const TheCreatorRoute = TheCreatorRouteImport.update({
   id: '/the-creator',
@@ -83,6 +85,11 @@ const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMessagesRoute = AuthenticatedMessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedHallOfFameRoute = AuthenticatedHallOfFameRouteImport.update({
   id: '/hall-of-fame',
   path: '/hall-of-fame',
@@ -120,6 +127,12 @@ const AuthenticatedPlayersUsernameRoute =
     path: '/players/$username',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMessagesConversationIdRoute =
+  AuthenticatedMessagesConversationIdRouteImport.update({
+    id: '/$conversationId',
+    path: '/$conversationId',
+    getParentRoute: () => AuthenticatedMessagesRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -132,11 +145,13 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/game': typeof AuthenticatedGameRoute
   '/hall-of-fame': typeof AuthenticatedHallOfFameRoute
+  '/messages': typeof AuthenticatedMessagesRouteWithChildren
   '/profile': typeof AuthenticatedProfileRoute
   '/results': typeof AuthenticatedResultsRoute
   '/toty': typeof AuthenticatedTotyRoute
   '/vote': typeof AuthenticatedVoteRoute
   '/vote-special': typeof AuthenticatedVoteSpecialRoute
+  '/messages/$conversationId': typeof AuthenticatedMessagesConversationIdRoute
   '/players/$username': typeof AuthenticatedPlayersUsernameRoute
   '/players/': typeof AuthenticatedPlayersIndexRoute
 }
@@ -151,11 +166,13 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/game': typeof AuthenticatedGameRoute
   '/hall-of-fame': typeof AuthenticatedHallOfFameRoute
+  '/messages': typeof AuthenticatedMessagesRouteWithChildren
   '/profile': typeof AuthenticatedProfileRoute
   '/results': typeof AuthenticatedResultsRoute
   '/toty': typeof AuthenticatedTotyRoute
   '/vote': typeof AuthenticatedVoteRoute
   '/vote-special': typeof AuthenticatedVoteSpecialRoute
+  '/messages/$conversationId': typeof AuthenticatedMessagesConversationIdRoute
   '/players/$username': typeof AuthenticatedPlayersUsernameRoute
   '/players': typeof AuthenticatedPlayersIndexRoute
 }
@@ -172,11 +189,13 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/game': typeof AuthenticatedGameRoute
   '/_authenticated/hall-of-fame': typeof AuthenticatedHallOfFameRoute
+  '/_authenticated/messages': typeof AuthenticatedMessagesRouteWithChildren
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/results': typeof AuthenticatedResultsRoute
   '/_authenticated/toty': typeof AuthenticatedTotyRoute
   '/_authenticated/vote': typeof AuthenticatedVoteRoute
   '/_authenticated/vote-special': typeof AuthenticatedVoteSpecialRoute
+  '/_authenticated/messages/$conversationId': typeof AuthenticatedMessagesConversationIdRoute
   '/_authenticated/players/$username': typeof AuthenticatedPlayersUsernameRoute
   '/_authenticated/players/': typeof AuthenticatedPlayersIndexRoute
 }
@@ -193,11 +212,13 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/game'
     | '/hall-of-fame'
+    | '/messages'
     | '/profile'
     | '/results'
     | '/toty'
     | '/vote'
     | '/vote-special'
+    | '/messages/$conversationId'
     | '/players/$username'
     | '/players/'
   fileRoutesByTo: FileRoutesByTo
@@ -212,11 +233,13 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/game'
     | '/hall-of-fame'
+    | '/messages'
     | '/profile'
     | '/results'
     | '/toty'
     | '/vote'
     | '/vote-special'
+    | '/messages/$conversationId'
     | '/players/$username'
     | '/players'
   id:
@@ -232,11 +255,13 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/game'
     | '/_authenticated/hall-of-fame'
+    | '/_authenticated/messages'
     | '/_authenticated/profile'
     | '/_authenticated/results'
     | '/_authenticated/toty'
     | '/_authenticated/vote'
     | '/_authenticated/vote-special'
+    | '/_authenticated/messages/$conversationId'
     | '/_authenticated/players/$username'
     | '/_authenticated/players/'
   fileRoutesById: FileRoutesById
@@ -329,6 +354,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfileRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/messages': {
+      id: '/_authenticated/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof AuthenticatedMessagesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/hall-of-fame': {
       id: '/_authenticated/hall-of-fame'
       path: '/hall-of-fame'
@@ -378,8 +410,29 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPlayersUsernameRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/messages/$conversationId': {
+      id: '/_authenticated/messages/$conversationId'
+      path: '/$conversationId'
+      fullPath: '/messages/$conversationId'
+      preLoaderRoute: typeof AuthenticatedMessagesConversationIdRouteImport
+      parentRoute: typeof AuthenticatedMessagesRoute
+    }
   }
 }
+
+interface AuthenticatedMessagesRouteChildren {
+  AuthenticatedMessagesConversationIdRoute: typeof AuthenticatedMessagesConversationIdRoute
+}
+
+const AuthenticatedMessagesRouteChildren: AuthenticatedMessagesRouteChildren = {
+  AuthenticatedMessagesConversationIdRoute:
+    AuthenticatedMessagesConversationIdRoute,
+}
+
+const AuthenticatedMessagesRouteWithChildren =
+  AuthenticatedMessagesRoute._addFileChildren(
+    AuthenticatedMessagesRouteChildren,
+  )
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
@@ -387,6 +440,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedGameRoute: typeof AuthenticatedGameRoute
   AuthenticatedHallOfFameRoute: typeof AuthenticatedHallOfFameRoute
+  AuthenticatedMessagesRoute: typeof AuthenticatedMessagesRouteWithChildren
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedResultsRoute: typeof AuthenticatedResultsRoute
   AuthenticatedTotyRoute: typeof AuthenticatedTotyRoute
@@ -402,6 +456,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedGameRoute: AuthenticatedGameRoute,
   AuthenticatedHallOfFameRoute: AuthenticatedHallOfFameRoute,
+  AuthenticatedMessagesRoute: AuthenticatedMessagesRouteWithChildren,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedResultsRoute: AuthenticatedResultsRoute,
   AuthenticatedTotyRoute: AuthenticatedTotyRoute,

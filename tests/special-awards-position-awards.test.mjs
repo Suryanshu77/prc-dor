@@ -89,8 +89,8 @@ test("migration file name follows the convention and lands after its siblings", 
   );
   assert.equal(
     FILES[FILES.length - 1],
-    MIGRATION_NAME,
-    "the position-group awards migration must be the newest migration file",
+    "20261125130000_unread_message_count.sql",
+    "the unread message count migration must be the newest migration file",
   );
 });
 

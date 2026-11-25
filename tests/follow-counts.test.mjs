@@ -53,8 +53,10 @@ test("migration file name follows the convention and lands after profile-directo
     [
       "20261115120000_special_awards_master_control.sql",
       "20261120120000_position_group_awards.sql",
+      "20261125120000_notification_center.sql",
+      "20261125130000_unread_message_count.sql",
     ],
-    "only the special-awards migrations may land after follow-counts",
+    "only the special-awards and notification-center migrations may land after follow-counts",
   );
 });
 

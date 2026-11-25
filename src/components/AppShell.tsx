@@ -1,5 +1,6 @@
-import { Link, useRouter } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
+import { useQueryClient } from "@tanstack/react-query";
 import { useProfile } from "@/lib/use-profile";
 import {
   Home,
@@ -19,11 +20,17 @@ import {
   UserRound,
   UsersRound,
   Info,
+  MessageCircle,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import {
+  useUnreadMessageCount,
+  subscribeToUnreadMessages,
+} from "@/lib/use-chat";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { CountdownWidget } from "@/components/CountdownWidget";
+import NotificationCenter from "@/components/NotificationCenter";
 import { LiveBadge } from "@/components/LiveBadge";
 import { useVotingLiveStatus } from "@/lib/use-voting-live";
 import type { VotingLiveStatus } from "@/lib/voting-live";
@@ -48,6 +55,7 @@ interface NavItem {
 const NAV: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: Home },
   { to: "/players", label: "Players", icon: Users },
+  { to: "/messages", label: "Messages", icon: MessageCircle },
   { to: "/vote", label: "Ballon d'Or", icon: Vote, liveKey: "ballonDorLive" },
   {
     to: "/vote-special",
@@ -69,8 +77,22 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { user, isAdmin, signOut } = useAuth();
   const profileQ = useProfile();
   const votingLive = useVotingLiveStatus();
+  const qc = useQueryClient();
+  const unreadMessagesQ = useUnreadMessageCount();
+  const unreadMessageCount = unreadMessagesQ.data ?? 0;
   const [open, setOpen] = useState(false);
-  const router = useRouter();
+
+  useEffect(() => {
+    if (!user) return;
+    const unsubscribe = subscribeToUnreadMessages(user.id, () => {
+      void qc.invalidateQueries({ queryKey: ["unread-message-count"] });
+    });
+    return unsubscribe;
+  }, [user, qc]);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // The chat needs a viewport-locked column so only the message history
+  // scrolls; every other page keeps the classic document-scroll layout.
+  const isChat = pathname === "/messages" || pathname.startsWith("/messages/");
   const profile = profileQ.data;
   const displayName =
     profile?.nickname ||
@@ -81,7 +103,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const visible = NAV.filter((n) => !n.adminOnly || isAdmin);
 
   return (
-    <div className="flex min-h-screen">
+    <div
+      className={cn("flex", isChat ? "h-dvh overflow-hidden" : "min-h-screen")}
+    >
       {/* Sidebar */}
       <aside
         className={cn(
@@ -104,10 +128,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </Link>
 
-          <nav className="flex-1 space-y-1">
+          <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto">
             {visible.map((item) => {
               const Icon = item.icon;
-              const pathname = router.state.location.pathname;
               const active =
                 pathname === item.to || pathname.startsWith(`${item.to}/`);
               return (
@@ -125,6 +148,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <Icon className="h-4 w-4" />
                   <span className="flex items-center gap-2">
                     {item.label}
+                    {item.to === "/messages" && unreadMessageCount > 0 ? (
+                      <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground">
+                        {unreadMessageCount > 99 ? "99+" : unreadMessageCount}
+                      </span>
+                    ) : null}
                     {item.liveKey && votingLive[item.liveKey] ? (
                       <LiveBadge />
                     ) : null}
@@ -220,24 +248,47 @@ export function AppShell({ children }: { children: ReactNode }) {
             Sign in
           </Link>
         ) : (
-          <Link to="/profile" onClick={() => setOpen(false)}>
-            <PlayerAvatar
-              path={profile?.profile_image}
-              name={displayName}
-              className="h-8 w-8"
-            />
-          </Link>
+          <div className="flex items-center gap-2">
+            <NotificationCenter />
+            <Link to="/profile" onClick={() => setOpen(false)}>
+              <PlayerAvatar
+                path={profile?.profile_image}
+                name={displayName}
+                className="h-8 w-8"
+              />
+            </Link>
+          </div>
         )}
       </header>
 
       {/* Content column: slim countdown bar sits above every authenticated page */}
-      <div className="flex min-w-0 flex-1 flex-col pt-20 md:pt-0">
-        <div className="flex items-center justify-end border-b border-border/40 px-4 py-2 md:px-10 md:py-3">
+      <div
+        className={cn(
+          "flex min-w-0 flex-1 flex-col pt-20 md:pt-0",
+          isChat && "min-h-0",
+        )}
+      >
+        <div className="flex shrink-0 items-center justify-end gap-3 border-b border-border/40 px-4 py-2 md:px-10 md:py-3">
+          {user && <NotificationCenter />}
           <CountdownWidget />
         </div>
-        {/* pb-28 keeps the last row of content clear of the floating player */}
-        <main className="flex-1 px-4 pb-28 pt-3 md:px-10 md:pt-3">
-          <div className="mx-auto w-full max-w-7xl">{children}</div>
+        {/* pb-28 keeps the last row of content clear of the floating player;
+            chat drops to pb-20 so the composer sits near the viewport edge
+            while still clearing the collapsed player pill. */}
+        <main
+          className={cn(
+            "flex-1 px-4 pb-28 pt-3 md:px-10 md:pt-3",
+            isChat && "flex min-h-0 flex-col px-0 pb-20 pt-0",
+          )}
+        >
+          <div
+            className={cn(
+              "mx-auto w-full max-w-7xl",
+              isChat && "flex min-h-0 w-full flex-1 flex-col",
+            )}
+          >
+            {children}
+          </div>
         </main>
       </div>
     </div>
