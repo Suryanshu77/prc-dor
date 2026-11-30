@@ -291,6 +291,8 @@
 @media (prefers-reduced-motion: reduce) {
   .prc-dor-winner-popup,
   .prc-dor-winner-popup *,
+  .players-onboarding-popup,
+  .players-onboarding-popup *,
   .prc-countdown-popover,
   .prc-countdown-popover *,
   .live-badge,

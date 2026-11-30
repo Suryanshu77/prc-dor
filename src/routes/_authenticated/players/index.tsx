@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
+import { PlayersOnboardingPopup } from "@/components/PlayersOnboardingPopup";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -61,6 +62,7 @@ function PlayersPage() {
 
   return (
     <div className="space-y-6">
+      <PlayersOnboardingPopup />
       <header>
         <h1 className="font-display text-3xl">The Squad</h1>
         <p className="text-muted-foreground">
