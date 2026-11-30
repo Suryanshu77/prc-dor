@@ -3,10 +3,17 @@ import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { Bell, CheckCheck } from "lucide-react";
+import { Bell, CheckCheck, Megaphone } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
 import {
   useNotifications,
@@ -38,6 +45,7 @@ export default function NotificationCenter() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [broadcast, setBroadcast] = useState<EnrichedNotification | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
 
   const notifsQ = useNotifications();
@@ -84,6 +92,11 @@ export default function NotificationCenter() {
       }
     }
     setOpen(false);
+
+    if (n.type === "broadcast") {
+      setBroadcast(n);
+      return;
+    }
 
     if (n.type === "message") {
       try {
@@ -237,8 +250,10 @@ export default function NotificationCenter() {
               </div>
             ) : (
               notifications.map((n) => {
-                const name =
-                  n.actor?.nickname || n.actor?.full_name || "Someone";
+                const isBroadcast = n.type === "broadcast";
+                const name = isBroadcast
+                  ? "PRC D'OR"
+                  : n.actor?.nickname || n.actor?.full_name || "Someone";
                 const isFollowRequest = n.type === "follow_request";
                 const requestId = isFollowRequest
                   ? findFollowRequestId(n)
@@ -257,7 +272,11 @@ export default function NotificationCenter() {
                       onClick={() => void openNotification(n)}
                       className="flex w-full items-start gap-3 text-left"
                     >
-                      {n.actor ? (
+                      {isBroadcast ? (
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold/15 text-gold">
+                          <Megaphone className="h-4 w-4" />
+                        </span>
+                      ) : n.actor ? (
                         <PlayerAvatar
                           path={n.actor.profile_image}
                           name={name}
@@ -272,9 +291,21 @@ export default function NotificationCenter() {
                         <span className="block truncate text-sm font-semibold">
                           {name}
                         </span>
-                        <span className="block text-sm text-muted-foreground">
+                        <span
+                          className={cn(
+                            "block text-sm text-muted-foreground",
+                            isBroadcast && "line-clamp-3 whitespace-pre-line",
+                          )}
+                        >
                           {notificationDescription(n)}
                         </span>
+                        {isBroadcast && n.image_data && (
+                          <img
+                            src={n.image_data}
+                            alt="Broadcast attachment"
+                            className="mt-2 max-h-32 w-auto rounded-lg border border-border object-cover"
+                          />
+                        )}
                         <span className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
                           {!n.read_at && (
                             <span className="h-1.5 w-1.5 rounded-full bg-gold" />
@@ -312,6 +343,37 @@ export default function NotificationCenter() {
           </div>
         </div>
       )}
+
+      <Dialog
+        open={broadcast !== null}
+        onOpenChange={(next) => {
+          if (!next) setBroadcast(null);
+        }}
+      >
+        <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 font-display text-xl text-gold">
+              <Megaphone className="h-5 w-5" />
+              PRC D'OR Announcement
+            </DialogTitle>
+            <DialogDescription>
+              {broadcast ? timeAgo(broadcast.created_at) : ""}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="whitespace-pre-wrap text-sm text-foreground">
+              {broadcast?.message}
+            </p>
+            {broadcast?.image_data && (
+              <img
+                src={broadcast.image_data}
+                alt="Broadcast attachment"
+                className="max-h-[60vh] w-full rounded-lg border border-border object-contain"
+              />
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

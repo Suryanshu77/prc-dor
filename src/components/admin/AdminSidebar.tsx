@@ -8,6 +8,7 @@ import {
   BarChart3,
   Settings,
   FolderKanban,
+  Megaphone,
 } from "lucide-react";
 
 const menu = [
@@ -53,6 +54,14 @@ export default function AdminSidebar() {
             </Link>
           );
         })}
+
+        <a
+          href="#send-to-everyone"
+          className="flex items-center gap-3 rounded-xl px-4 py-3 transition-all hover:bg-accent"
+        >
+          <Megaphone size={18} />
+          <span>Send to Everyone</span>
+        </a>
       </nav>
     </aside>
   );

@@ -16,6 +16,8 @@ export interface NotificationRow {
   read_at: string | null;
   created_at: string;
   dedupe_key: string | null;
+  message: string | null;
+  image_data: string | null;
 }
 
 export interface NotificationActor {
@@ -42,9 +44,7 @@ export function useNotifications() {
 
       const { data: rows, error } = await db
         .from("notifications")
-        .select(
-          "id, recipient_id, actor_id, type, entity_type, entity_id, read_at, created_at, dedupe_key",
-        )
+        .select("*")
         .eq("recipient_id", user.id)
         .order("created_at", { ascending: false })
         .limit(50);
@@ -141,6 +141,8 @@ export function notificationDescription(n: EnrichedNotification): string {
       return `${name} posted a story.`;
     case "poll":
       return `${name} voted in your poll.`;
+    case "broadcast":
+      return n.message ?? "Announcement from PRC D'OR.";
     case "system":
       return "System notification.";
     default:

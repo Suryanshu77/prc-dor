@@ -1,4 +1,5 @@
 import AdminLayout from "@/components/admin/AdminLayout";
+import BroadcastSection from "@/components/admin/BroadcastSection";
 import VoteAuditSection from "@/components/admin/VoteAuditSection";
 import FinalRankingSection from "@/components/admin/FinalRankingSection";
 import { deletePlayer } from "@/lib/admin-delete-player.server";
@@ -94,6 +95,8 @@ function AdminPage() {
 
           <h1 className="font-display text-4xl">Control room</h1>
         </header>
+
+        <BroadcastSection />
 
         <RegistrationsSection initialTab={reg ?? "pending"} />
 
