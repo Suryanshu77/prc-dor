@@ -74,6 +74,12 @@ export const PLAYLIST: PlaylistTrack[] = [
     artist: "John Newman",
     file: "John Newman - Love Me Again.mp3",
   },
+  {
+    id: "mbappe-song",
+    title: "Mbappe Song",
+    artist: "Unknown",
+    file: "Mbappe Song.mp3",
+  },
 ];
 
 const AUDIO_DIR = `${import.meta.env.BASE_URL.replace(/\/+$/, "")}/audio/`;
