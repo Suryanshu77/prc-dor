@@ -21,6 +21,7 @@ import {
   UsersRound,
   Info,
   MessageCircle,
+  Play,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -50,6 +51,8 @@ interface NavItem {
   adminOnly?: boolean;
   /** Shows a LIVE badge while this voting status flag is true. */
   liveKey?: keyof VotingLiveStatus;
+  /** Shows a small "NEW" badge next to the navigation label. */
+  newBadge?: boolean;
 }
 
 const NAV: NavItem[] = [
@@ -67,6 +70,12 @@ const NAV: NavItem[] = [
   { to: "/toty", label: "Team of the Year", icon: UsersRound },
   { to: "/analytics", label: "Analytics", icon: BarChart3 },
   { to: "/hall-of-fame", label: "Hall of Fame", icon: Crown },
+  {
+    to: "/talks",
+    label: "PRC D'or Talks",
+    icon: Play,
+    newBadge: true,
+  },
   { to: "/game", label: "Game", icon: Gamepad2 },
   { to: "/admin", label: "Admin", icon: Shield, adminOnly: true },
   { to: "/about", label: "About", icon: Info },
@@ -151,6 +160,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                     {item.to === "/messages" && unreadMessageCount > 0 ? (
                       <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground">
                         {unreadMessageCount > 99 ? "99+" : unreadMessageCount}
+                      </span>
+                    ) : null}
+                    {item.newBadge ? (
+                      <span className="ml-1 inline-flex h-5 min-w-[22px] items-center justify-center rounded-full border border-[var(--gold)]/40 bg-[var(--gold)]/10 px-1.5 text-[10px] font-semibold text-gold uppercase tracking-[0.05em]">
+                        NEW
                       </span>
                     ) : null}
                     {item.liveKey && votingLive[item.liveKey] ? (

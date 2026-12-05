@@ -18,6 +18,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedVoteSpecialRouteImport } from './routes/_authenticated/vote-special'
 import { Route as AuthenticatedVoteRouteImport } from './routes/_authenticated/vote'
 import { Route as AuthenticatedTotyRouteImport } from './routes/_authenticated/toty'
+import { Route as AuthenticatedTalksRouteImport } from './routes/_authenticated/talks'
 import { Route as AuthenticatedResultsRouteImport } from './routes/_authenticated/results'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedMessagesRouteImport } from './routes/_authenticated/messages'
@@ -73,6 +74,11 @@ const AuthenticatedVoteRoute = AuthenticatedVoteRouteImport.update({
 const AuthenticatedTotyRoute = AuthenticatedTotyRouteImport.update({
   id: '/toty',
   path: '/toty',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTalksRoute = AuthenticatedTalksRouteImport.update({
+  id: '/talks',
+  path: '/talks',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedResultsRoute = AuthenticatedResultsRouteImport.update({
@@ -148,6 +154,7 @@ export interface FileRoutesByFullPath {
   '/messages': typeof AuthenticatedMessagesRouteWithChildren
   '/profile': typeof AuthenticatedProfileRoute
   '/results': typeof AuthenticatedResultsRoute
+  '/talks': typeof AuthenticatedTalksRoute
   '/toty': typeof AuthenticatedTotyRoute
   '/vote': typeof AuthenticatedVoteRoute
   '/vote-special': typeof AuthenticatedVoteSpecialRoute
@@ -169,6 +176,7 @@ export interface FileRoutesByTo {
   '/messages': typeof AuthenticatedMessagesRouteWithChildren
   '/profile': typeof AuthenticatedProfileRoute
   '/results': typeof AuthenticatedResultsRoute
+  '/talks': typeof AuthenticatedTalksRoute
   '/toty': typeof AuthenticatedTotyRoute
   '/vote': typeof AuthenticatedVoteRoute
   '/vote-special': typeof AuthenticatedVoteSpecialRoute
@@ -192,6 +200,7 @@ export interface FileRoutesById {
   '/_authenticated/messages': typeof AuthenticatedMessagesRouteWithChildren
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/results': typeof AuthenticatedResultsRoute
+  '/_authenticated/talks': typeof AuthenticatedTalksRoute
   '/_authenticated/toty': typeof AuthenticatedTotyRoute
   '/_authenticated/vote': typeof AuthenticatedVoteRoute
   '/_authenticated/vote-special': typeof AuthenticatedVoteSpecialRoute
@@ -215,6 +224,7 @@ export interface FileRouteTypes {
     | '/messages'
     | '/profile'
     | '/results'
+    | '/talks'
     | '/toty'
     | '/vote'
     | '/vote-special'
@@ -236,6 +246,7 @@ export interface FileRouteTypes {
     | '/messages'
     | '/profile'
     | '/results'
+    | '/talks'
     | '/toty'
     | '/vote'
     | '/vote-special'
@@ -258,6 +269,7 @@ export interface FileRouteTypes {
     | '/_authenticated/messages'
     | '/_authenticated/profile'
     | '/_authenticated/results'
+    | '/_authenticated/talks'
     | '/_authenticated/toty'
     | '/_authenticated/vote'
     | '/_authenticated/vote-special'
@@ -338,6 +350,13 @@ declare module '@tanstack/react-router' {
       path: '/toty'
       fullPath: '/toty'
       preLoaderRoute: typeof AuthenticatedTotyRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/talks': {
+      id: '/_authenticated/talks'
+      path: '/talks'
+      fullPath: '/talks'
+      preLoaderRoute: typeof AuthenticatedTalksRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/results': {
@@ -443,6 +462,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMessagesRoute: typeof AuthenticatedMessagesRouteWithChildren
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedResultsRoute: typeof AuthenticatedResultsRoute
+  AuthenticatedTalksRoute: typeof AuthenticatedTalksRoute
   AuthenticatedTotyRoute: typeof AuthenticatedTotyRoute
   AuthenticatedVoteRoute: typeof AuthenticatedVoteRoute
   AuthenticatedVoteSpecialRoute: typeof AuthenticatedVoteSpecialRoute
@@ -459,6 +479,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMessagesRoute: AuthenticatedMessagesRouteWithChildren,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedResultsRoute: AuthenticatedResultsRoute,
+  AuthenticatedTalksRoute: AuthenticatedTalksRoute,
   AuthenticatedTotyRoute: AuthenticatedTotyRoute,
   AuthenticatedVoteRoute: AuthenticatedVoteRoute,
   AuthenticatedVoteSpecialRoute: AuthenticatedVoteSpecialRoute,
