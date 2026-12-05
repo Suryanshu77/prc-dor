@@ -68,6 +68,12 @@ export const PLAYLIST: PlaylistTrack[] = [
     artist: "Jung Kook",
     file: "Dreamers (JungKook)  study motivation from kdramas.m4a",
   },
+  {
+    id: "love-me-again",
+    title: "Love Me Again",
+    artist: "John Newman",
+    file: "John Newman - Love Me Again.mp3",
+  },
 ];
 
 const AUDIO_DIR = `${import.meta.env.BASE_URL.replace(/\/+$/, "")}/audio/`;
