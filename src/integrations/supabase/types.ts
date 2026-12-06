@@ -422,6 +422,32 @@ export type Database = {
           },
         ];
       };
+      talk_likes: {
+        Row: {
+          created_at: string;
+          episode_id: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          episode_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          episode_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "talk_likes_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       user_roles: {
         Row: {
           created_at: string;
@@ -880,6 +906,10 @@ export type Database = {
           vote_count: number;
           voter_count: number;
         }[];
+      };
+      get_talk_like_count: {
+        Args: { _episode_id: string };
+        Returns: number;
       };
       has_voted_in_period: { Args: { _period_id: string }; Returns: boolean };
       is_period_results_visible: {
