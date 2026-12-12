@@ -29,6 +29,14 @@ const EPISODES: TalkEpisode[] = [
     driveUrl:
       "https://drive.google.com/file/d/1NTHOdjfFPxHtd7GXLah8rmj5X_r1acrk/view?usp=sharing",
   },
+  {
+    id: "episode-2",
+    episode: "EPISODE 02",
+    title: "PRC D'OR TALKS — Episode 2",
+    thumbnail: "/images/prc-dor-talks/episode-2.png",
+    driveUrl:
+      "https://drive.google.com/file/d/1JpT-hQQMa5zsYR29Ywu83s7Bvupj1Kpn/view?usp=sharing",
+  },
 ];
 
 function EpisodeCard({ episode }: { episode: TalkEpisode }) {
