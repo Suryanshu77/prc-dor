@@ -38,10 +38,13 @@ if (entry.startsWith(MARKER)) {
 
 const wrangler = JSON.parse(readFileSync(wranglerPath, "utf8"));
 const runFirst = wrangler.assets?.run_worker_first;
-if (!Array.isArray(runFirst) || !runFirst.includes("/audio/*")) {
-  throw new Error(
-    'postbuild-audio-ranges: wrangler.json assets.run_worker_first must include "/audio/*" (check vite.config.ts nitro cloudflare.wrangler config)',
+const needsRangeWrapper =
+  Array.isArray(runFirst) && runFirst.includes("/audio/*");
+if (!needsRangeWrapper) {
+  console.log(
+    "[postbuild-audio-ranges] run_worker_first does not include /audio/*, skipping range wrapper",
   );
+  process.exit(0);
 }
 if (wrangler.main !== "index.mjs") {
   throw new Error(
@@ -91,8 +94,11 @@ async function serveAudioWithRanges(request, env) {
   // Fresh GET — never forward the client's Range/If-* headers: the assets
   // binding ignores ranges anyway, and conditional headers could return a
   // body-less 304 we would be unable to slice.
-  const url = new URL(request.url);
-  const asset = await env.ASSETS.fetch(new Request(url));
+  // Decode percent-encoded path segments (e.g. %20 -> space) so the asset
+  // lookup key matches the stored decoded filename in public_assets_data_default.
+  const assetUrl = new URL(request.url);
+  assetUrl.pathname = decodeURIComponent(assetUrl.pathname);
+  const asset = await env.ASSETS.fetch(new Request(assetUrl));
   if (!asset.ok) return asset;
 
   const body = await asset.arrayBuffer();
