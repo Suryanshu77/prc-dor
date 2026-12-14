@@ -36,17 +36,20 @@ function PlayersPage() {
   const playersQ = useQuery({
     queryKey: ["players"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select(
-          "id, username, full_name, nickname, position, jersey_number, profile_image",
-        )
-        .order("full_name");
+      const { data, error } = await supabase.rpc("list_visible_profiles");
       if (error) {
         console.error("[players] failed to load players", error);
         throw error;
       }
-      return data ?? [];
+      return (data ?? []) as unknown as {
+        id: string;
+        username: string;
+        full_name: string;
+        nickname: string | null;
+        position: string | null;
+        jersey_number: number | null;
+        profile_image: string | null;
+      }[];
     },
   });
 

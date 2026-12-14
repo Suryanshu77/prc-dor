@@ -145,6 +145,8 @@ test("migration file name follows the convention and lands after its predecessor
       "20261125120000_notification_center.sql",
       "20261125130000_unread_message_count.sql",
       "20261130120000_admin_broadcast_notifications.sql",
+      "20261206120000_talk_likes.sql",
+      "20261214120000_list_visible_profiles.sql",
     ],
     "only the follow-counts, special-awards, notification-center and admin-broadcast migrations may land after profile-directory",
   );

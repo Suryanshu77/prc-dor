@@ -47,14 +47,20 @@ function AnalyticsPage() {
   const playersQ = useQuery({
     queryKey: ["all-players"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("id, position");
+      const { data, error } = await supabase.rpc("list_visible_profiles");
       if (error) {
         console.error("[analytics] failed to load players", error);
         toast.error("Couldn't load players.", { id: "analytics-players" });
       }
-      return data ?? [];
+      return (data ?? []) as {
+        id: string;
+        username: string;
+        full_name: string;
+        nickname: string | null;
+        position: string | null;
+        jersey_number: number | null;
+        profile_image: string | null;
+      }[];
     },
   });
 

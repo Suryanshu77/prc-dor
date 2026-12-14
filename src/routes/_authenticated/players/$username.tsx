@@ -40,7 +40,7 @@ function PlayerPage() {
   // Handles are stored lowercase (DB CHECK + unique index); normalise the
   // param so /players/Ronaldo and /players/ronaldo resolve to one profile.
   const handle = username.toLowerCase();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
 
   const profileQ = useQuery({
     queryKey: ["profile", "username", handle],
@@ -55,8 +55,20 @@ function PlayerPage() {
         toast.error("Couldn't load this profile.", {
           id: "player-profile",
         });
+        return null;
       }
-      return data;
+      const p = data ?? null;
+      if (!p) return null;
+      // Own profile is always readable; admins see every row. Otherwise gate
+      // on approval status so rejected accounts are not accessible via direct
+      // URL when RLS is not enforced on the profiles table.
+      if (user && user.id !== p.id && !isAdmin) {
+        const { data: visible } = await supabase.rpc("is_profile_visible", {
+          _user_id: p.id,
+        });
+        if (!((visible as boolean) ?? false)) return null;
+      }
+      return p;
     },
   });
 

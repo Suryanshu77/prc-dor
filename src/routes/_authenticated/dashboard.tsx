@@ -69,7 +69,7 @@ function Dashboard() {
   const playersCountQ = useQuery({
     queryKey: ["dashboard-players-count"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("id");
+      const { data, error } = await supabase.rpc("list_visible_profiles");
       if (error) {
         console.error("[dashboard] failed to load registered players", error);
         toast.error("Couldn't load registered players.", {
@@ -77,7 +77,7 @@ function Dashboard() {
         });
         return null;
       }
-      return data?.length ?? null;
+      return ((data ?? []) as { id: string }[]).length;
     },
   });
 

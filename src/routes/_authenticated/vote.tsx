@@ -93,12 +93,7 @@ function VotePage() {
   const playersQ = useQuery({
     queryKey: ["players-vote"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select(
-          "id, full_name, nickname, position, jersey_number, profile_image",
-        )
-        .order("full_name");
+      const { data, error } = await supabase.rpc("list_visible_profiles");
       if (error) {
         console.error("[vote] failed to load players", error);
         toast.error("Couldn't load players.", { id: "vote-players" });

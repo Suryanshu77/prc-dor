@@ -912,6 +912,10 @@ export type Database = {
         Returns: number;
       };
       has_voted_in_period: { Args: { _period_id: string }; Returns: boolean };
+      is_profile_visible: {
+        Args: { _user_id: string };
+        Returns: boolean;
+      };
       is_period_results_visible: {
         Args: { _period_id: string };
         Returns: boolean;
@@ -919,6 +923,18 @@ export type Database = {
       is_special_award_results_visible: {
         Args: { _award_id: string };
         Returns: boolean;
+      };
+      list_visible_profiles: {
+        Args: never;
+        Returns: {
+          id: string;
+          username: string;
+          full_name: string;
+          nickname: string | null;
+          position: Database["public"]["Enums"]["player_position"] | null;
+          jersey_number: number | null;
+          profile_image: string | null;
+        }[];
       };
       remove_follow: {
         Args: { _followee: string };
